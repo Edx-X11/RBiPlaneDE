@@ -34,6 +34,7 @@ fi
 cd "$HOME/rbiplanede" || exit 1
 # no screen yet: KDE's tools need a Qt platform before the session starts
 export QT_QPA_PLATFORM=offscreen
+export QT_FORCE_STDERR_LOGGING=1
 set -x
 ./install.sh || exit 1
 plasma-apply-lookandfeel --list > "$OUT/lookandfeel-list.txt" 2>"$OUT/lookandfeel-list.err"

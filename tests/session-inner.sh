@@ -7,6 +7,8 @@ cd "$HOME/rbiplanede" || exit 1
 # theme (colours, icons, fonts) and the shell runs as a Wayland client
 export XDG_SESSION_TYPE=wayland XDG_CURRENT_DESKTOP=KDE XDG_SESSION_DESKTOP=KDE KDE_FULL_SESSION=true KDE_SESSION_VERSION=6
 export QT_QPA_PLATFORM=wayland
+# Qt writes to the journal when it can; there is none here, so keep messages in our logs
+export QT_FORCE_STDERR_LOGGING=1
 
 shot() {
     local name="$1"
@@ -24,7 +26,7 @@ shot() {
 qdbus() { if command -v qdbus6 >/dev/null; then qdbus6 "$@"; else qdbus "$@"; fi; }
 
 /usr/bin/kded6 >"$OUT/kded.log" 2>&1 &
-/usr/bin/kactivitymanagerd >"$OUT/kactivitymanagerd.log" 2>&1 &
+for k in /usr/lib/kactivitymanagerd /usr/bin/kactivitymanagerd; do [ -x "$k" ] && { "$k" >"$OUT/kactivitymanagerd.log" 2>&1 & break; }; done
 # The shell is Qt Quick; with no GPU to share it must draw in software too
 ( QT_QUICK_BACKEND=software plasmashell --no-respawn; echo "plasmashell exit status $?" ) >"$OUT/plasmashell.log" 2>&1 &
 shell=$!
