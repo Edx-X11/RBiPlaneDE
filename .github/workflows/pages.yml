@@ -1,0 +1,59 @@
+name: Pages
+
+# Builds plane.etworks.xyz from wiki/ (the guide), site/ and themes/. The build runs RBiPlaneDE in
+# Plasma and puts that run's screenshots on the home page. Runs after every release too, so the
+# download button names the newest version.
+on:
+  push:
+    branches: [main]
+    paths: ['site/**', 'wiki/**', '.github/workflows/pages.yml']
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Look up the latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p out
+          gh api "repos/${GITHUB_REPOSITORY}/releases/latest" > out/release.json 2>/dev/null || echo '{}' > out/release.json
+      - name: Let KWin draw without a GPU
+        run: sudo modprobe udmabuf || echo "This runner has no udmabuf module"
+      - name: Run it in Plasma and build the site
+        run: |
+          dev=""; [ -e /dev/udmabuf ] && dev="--device /dev/udmabuf"
+          # shellcheck disable=SC2086
+          docker run --rm $dev -e LANG=C.UTF-8 -v "$PWD:/src" archlinux:latest bash /src/tests/ci-arch.sh site
+          sudo chown -R "$(id -u)" _site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

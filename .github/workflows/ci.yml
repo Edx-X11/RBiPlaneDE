@@ -27,43 +27,26 @@ jobs:
       - name: Theme file tests
         run: python3 tests/test_themes.py
       - name: ShellCheck
-        run: shellcheck install.sh bin/rbiplane tests/plasma-session.sh tests/session-inner.sh
+        run: shellcheck install.sh bin/rbiplane tests/*.sh tools/release.sh
 
   plasma:
     name: Real Plasma session (Arch Linux)
     runs-on: ubuntu-latest
-    container:
-      image: archlinux:latest
     steps:
-      - name: Install Plasma
-        run: |
-          pacman -Syu --noconfirm --needed git python python-pillow python-numpy \
-            plasma-workspace kwin spectacle konsole dolphin breeze breeze-icons sddm plymouth \
-            qt6-declarative qt6-tools xorg-xwayland xorg-server-xvfb imagemagick mesa noto-fonts dbus
-          if pacman -Si aurorae >/dev/null 2>&1; then pacman -S --noconfirm --needed aurorae; fi
-          pacman -Q plasma-workspace kwin sddm | tee /tmp/versions.txt
-          # KWin asks for a scheduling capability a container cannot give; drop the request
-          pacman -S --noconfirm --needed libcap
-          setcap -r /usr/bin/kwin_wayland || true
       - uses: actions/checkout@v4
-      - name: QML syntax
+      - name: Let KWin draw without a GPU
         run: |
-          for f in themes/look-and-feel/*/contents/splash/Splash.qml themes/sddm/rbiplane/Main.qml; do
-            echo "== $f"
-            /usr/lib/qt6/bin/qmllint "$f" > /tmp/qmllint.txt 2>&1 || true
-            cat /tmp/qmllint.txt
-            if grep -qiE "syntax error|expected token|unexpected token" /tmp/qmllint.txt; then exit 1; fi
-          done
+          sudo modprobe udmabuf || echo "This runner has no udmabuf module"
+          ls -l /dev/udmabuf || true
       - name: Run RBiPlaneDE in Plasma
-        env:
-          LANG: C.UTF-8
-        run: bash tests/plasma-session.sh /tmp/session
-      - name: Check what Plasma did
-        run: python3 tests/check_session.py /tmp/session --print-screenshots
+        run: |
+          dev=""; [ -e /dev/udmabuf ] && dev="--device /dev/udmabuf"
+          # shellcheck disable=SC2086
+          docker run --rm $dev -e LANG=C.UTF-8 -v "$PWD:/src" archlinux:latest bash /src/tests/ci-arch.sh test
       - name: Logs
         if: always()
         run: |
-          for f in /tmp/session/*.log /tmp/session/*.txt; do
+          for f in out/session/*.log out/session/*.txt; do
             echo "================ $f"
             tail -n 60 "$f"
           done
@@ -71,4 +54,4 @@ jobs:
         if: always()
         with:
           name: plasma-session
-          path: /tmp/session
+          path: out/session

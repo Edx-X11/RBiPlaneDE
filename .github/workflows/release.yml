@@ -1,12 +1,14 @@
 name: Release
 
 # Every push to main makes a release, v<VERSION>.<run number> (VERSION holds "0.1").
-# The release job runs RBiPlaneDE in Plasma first, so the previews Plasma shows
-# for the Global Themes and the login screen are real screenshots.
+# It runs RBiPlaneDE in Plasma first, so the previews System Settings shows for the
+# Global Themes and the login screen are real screenshots, then builds the tarball,
+# the Arch package and a PKGBUILD (tools/release.sh).
 
 on:
   push:
     branches: [main]
+    paths-ignore: ['wiki/**', 'site/**', '*.md']
   workflow_dispatch:
 
 permissions:
@@ -19,67 +21,20 @@ concurrency:
 jobs:
   release:
     runs-on: ubuntu-latest
-    container:
-      image: archlinux:latest
     steps:
-      - name: Install Plasma and tools
-        run: |
-          pacman -Syu --noconfirm --needed git python python-pillow python-numpy github-cli base-devel libcap \
-            plasma-workspace kwin spectacle konsole dolphin breeze breeze-icons sddm plymouth \
-            qt6-declarative qt6-tools xorg-xwayland xorg-server-xvfb imagemagick mesa noto-fonts dbus
-          if pacman -Si aurorae >/dev/null 2>&1; then pacman -S --noconfirm --needed aurorae; fi
-          setcap -r /usr/bin/kwin_wayland || true
       - uses: actions/checkout@v4
-      - name: Version
-        id: v
-        run: |
-          v="$(cat VERSION).${GITHUB_RUN_NUMBER}"
-          echo "$v" > VERSION
-          echo "version=$v" >> "$GITHUB_OUTPUT"
-          python3 tools/build.py
-          python3 tests/test_themes.py
-      - name: Run it in Plasma for the previews
-        env:
-          LANG: C.UTF-8
-        run: |
-          bash tests/plasma-session.sh /tmp/session
-          python3 tests/check_session.py /tmp/session
-      - name: Put the screenshots in as previews
-        run: python3 tools/previews.py /tmp/session themes
-      - name: Package
-        id: pkg
-        run: |
-          v="${{ steps.v.outputs.version }}"
-          name="rbiplanede-$v"
-          mkdir -p "/tmp/out/$name"
-          cp -r install.sh bin themes LICENSE README.md VERSION CHANGELOG.md "/tmp/out/$name/"
-          tar -C /tmp/out -czf "/tmp/out/$name.tar.gz" "$name"
-          sum=$(sha256sum "/tmp/out/$name.tar.gz" | cut -d' ' -f1)
-          sed -e "s/@VERSION@/$v/" -e "s/@SHA256@/$sum/" packaging/arch/PKGBUILD > /tmp/out/PKGBUILD
-          # build the Arch package from the tarball just made
-          useradd -m builder || true
-          mkdir -p /tmp/build && cp /tmp/out/PKGBUILD "/tmp/out/$name.tar.gz" /tmp/build/
-          chown -R builder /tmp/build
-          runuser -u builder -- bash -c "cd /tmp/build && makepkg --nodeps --noconfirm"
-          cp /tmp/build/*.pkg.tar.zst /tmp/out/
-          (cd /tmp/out && sha256sum "$name.tar.gz" *.pkg.tar.zst PKGBUILD > SHA256SUMS)
-          ls -la /tmp/out
-      - name: Publish
+      - name: Let KWin draw without a GPU
+        run: sudo modprobe udmabuf || echo "This runner has no udmabuf module"
+      - name: Test, package and publish
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git config --global --add safe.directory "$GITHUB_WORKSPACE"
-          v="${{ steps.v.outputs.version }}"
-          cat > /tmp/notes.md <<EOF
-          RBiPlaneDE $v, built from ${GITHUB_SHA::7}.
-
-          **Install:** download \`rbiplanede-$v.tar.gz\`, unpack it and run \`./install.sh --apply auto\`.
-          On Arch Linux or CachyOS you can install the package instead: \`sudo pacman -U rbiplanede-$v-1-any.pkg.tar.zst\`,
-          then run \`rbiplane apply auto\`.
-
-          The Global Theme and login screen previews in this release are screenshots of RBiPlaneDE running in Plasma in CI.
-          See the [wiki](https://github.com/Edx-X11/RBiPlaneDE/wiki) for everything else.
-          EOF
-          sed -i 's/^          //' /tmp/notes.md
-          gh release create "v$v" /tmp/out/*.tar.gz /tmp/out/*.pkg.tar.zst /tmp/out/PKGBUILD /tmp/out/SHA256SUMS \
-            --repo "$GITHUB_REPOSITORY" --title "RBiPlaneDE $v" --notes-file /tmp/notes.md --target "$GITHUB_SHA"
+          dev=""; [ -e /dev/udmabuf ] && dev="--device /dev/udmabuf"
+          # shellcheck disable=SC2086
+          docker run --rm $dev -e LANG=C.UTF-8 -e GH_TOKEN -e GITHUB_RUN_NUMBER -e GITHUB_SHA -e GITHUB_REPOSITORY \
+            -v "$PWD:/src" archlinux:latest bash /src/tests/ci-arch.sh release
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: release
+          path: out

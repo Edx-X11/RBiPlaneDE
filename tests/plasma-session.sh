@@ -48,20 +48,14 @@ rbiplane status | tee "$OUT/status-before.txt"
 set +x
 unset QT_QPA_PLATFORM
 
-# KWin runs as a window inside Xvfb, an X server with no screen. Mesa draws its
-# OpenGL in software, so KWin composites and blurs as it would on a real PC, and
-# a screenshot of the Xvfb screen shows exactly what KWin drew.
-Xvfb :99 -screen 0 1600x900x24 -nolisten tcp > "$OUT/xvfb.log" 2>&1 &
-xvfb=$!
-sleep 2
-export SCREEN_DISPLAY=:99
+# KWin draws to a virtual screen. With /dev/udmabuf it renders OpenGL in software
+# (Mesa's llvmpipe), so it composites and blurs as on a real PC.
+ls -l /dev/udmabuf /dev/dri 2>&1 | sed 's/^/  /'
 kwin_wayland --version
-import -display :99 -window root "$OUT/xvfb-check.png" && echo "Xvfb is up"
-QT_LOGGING_RULES="kwin_*.debug=true;kwin_core.debug=true" DISPLAY=:99 kwin_wayland --x11-display :99 --width 1600 --height 900 --xwayland --no-lockscreen \
+kwin_wayland --virtual --width 1600 --height 900 --xwayland --no-lockscreen \
     --exit-with-session "bash $HOME/rbiplanede/tests/session-inner.sh $OUT" > "$OUT/kwin.log" 2>&1
 status=$?
 echo "kwin_wayland exited with $status"
 echo "---- kwin.log"; head -n 80 "$OUT/kwin.log"
-kill "$xvfb" 2>/dev/null
 tail -n 40 "$OUT/kwin.log"
 exit 0
