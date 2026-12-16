@@ -19,6 +19,8 @@ Blurred, tinted glass panels, Aero-style window frames, a Rose icon pack, origin
 
 <p align="center"><img src="docs/screenshot-desktop-dawn.png" alt="RBiPlane Dawn, the light look" width="49%"> <img src="docs/screenshot-login.png" alt="The RBiPlane login screen" width="49%"></p>
 
+<p align="center"><img src="docs/screenshot-wallpaper-dynamic.png" alt="RBiPlane Dynamic: the rain wallpaper at dusk" width="49%"> <img src="docs/screenshot-launcher-rose.png" alt="The RBiPlane launcher" width="49%"></p>
+
 <sub>Screenshots from CI: RBiPlaneDE in a real Plasma 6 session on Arch Linux, taken on every change.</sub>
 
 ## Download
