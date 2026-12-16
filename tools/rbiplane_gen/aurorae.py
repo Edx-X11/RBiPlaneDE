@@ -59,7 +59,9 @@ def decoration_svg(p):
             body += '<rect x="0" y="0" width="32" height="32" style="fill:url(#%s);stroke:none"/>' % gid
         svg.add(name, body, x, y)
         x += 40
-    svg.grow(x, y + 32)
+    # stretch the borders rather than tiling them: tiles leave seams at fractional scales
+    svg.hint("hint-stretch-borders", 0, y + 40, 4, 4)
+    svg.grow(x, y + 48)
     return svg.render()
 
 

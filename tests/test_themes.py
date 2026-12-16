@@ -82,6 +82,7 @@ class Frames(unittest.TestCase):
             where = os.path.relpath(path, T)
             sheet = Sheet(path)
             self.assertIn("ColorScheme-Background", sheet.style, where + ": no colour-scheme style")
+            self.assertTrue(sheet.has("hint-stretch-borders"), where + ": borders would be tiled")
             self.check_frame(sheet, "", where)
             self.check_frame(sheet, "mask-", where)
             self.check_frame(sheet, "shadow-", where)
@@ -111,6 +112,7 @@ class Frames(unittest.TestCase):
         for tid in ("RBiPlaneAero", "RBiPlaneAeroDawn"):
             base = os.path.join(T, "aurorae", tid)
             sheet = Sheet(os.path.join(base, "decoration.svg"))
+            self.assertTrue(sheet.has("hint-stretch-borders"), tid + ": borders would be tiled")
             for prefix in ("decoration-", "decoration-inactive-", "decoration-opaque-", "decoration-opaque-inactive-", "mask-"):
                 self.check_frame(sheet, prefix, tid)
             for name in ("decoration-maximized-center", "decoration-maximized-inactive-center"):

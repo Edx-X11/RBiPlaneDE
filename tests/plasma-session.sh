@@ -51,7 +51,7 @@ unset QT_QPA_PLATFORM
 
 # KWin draws to a virtual screen. With /dev/udmabuf it renders OpenGL in software
 # (Mesa's llvmpipe), so it composites and blurs as on a real PC.
-ls -l /dev/udmabuf /dev/dri 2>&1 | sed 's/^/  /'
+stat -c '  %A %U %G %n' /dev/udmabuf 2>&1 || true
 kwin_wayland --version
 kwin_wayland --virtual --width 1600 --height 900 --xwayland --no-lockscreen \
     --exit-with-session "bash $HOME/rbiplanede/tests/session-inner.sh $OUT" > "$OUT/kwin.log" 2>&1

@@ -106,15 +106,24 @@ def tile(p, uid, colour, emblem, dark=False, second=None):
 
 
 def plane_tile(p, uid):
-    """The RBiPlane mark on a night tile: start-here and RBiPlane's own icon."""
+    """RBiPlane's own app icon: the mark in light colours on a rose glass tile."""
     from .icons import mark
-    inner = mark(p).split("\n", 2)[2].replace('width="64" height="64"', 'x="12" y="10" width="40" height="40"', 1)
-    c = p.c
+    inner = mark(p).split("\n", 2)[2].replace('width="64" height="64"', 'x="12" y="11" width="40" height="40"', 1)
     return HEAD + (
+        '<defs><linearGradient id="pt%(u)s" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="#c46b78"/>'
+        '<stop offset="1" stop-color="#4a2735"/></linearGradient>'
+        '<linearGradient id="ph%(u)s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.30"/>'
+        '<stop offset="0.5" stop-color="#ffffff" stop-opacity="0"/></linearGradient></defs>\n'
         '<rect x="5" y="6" width="54" height="54" rx="14" style="fill:#000000;fill-opacity:0.18"/>\n'
-        '<rect x="5" y="4" width="54" height="54" rx="14" style="fill:%s"/>\n'
-        '<rect x="5.5" y="4.5" width="53" height="53" rx="13.5" style="fill:none;stroke:#ffffff;stroke-opacity:0.18"/>\n'
-    ) % c["frame"] + inner + "</svg>\n"
+        '<rect x="5" y="4" width="54" height="54" rx="14" style="fill:url(#pt%(u)s)"/>\n'
+        '<rect x="5.5" y="4.5" width="53" height="53" rx="13.5" style="fill:url(#ph%(u)s);stroke:#ffffff;stroke-opacity:0.28;stroke-width:1"/>\n'
+    ) % {"u": uid} + inner.replace('id="sheen"', 'id="sheen%s"' % uid).replace("url(#sheen)", "url(#sheen%s)" % uid) + "</svg>\n"
+
+
+def start_icon(p):
+    """The start button: the plane mark on its own, so it reads on any panel."""
+    from .icons import mark
+    return mark(p)
 
 
 # ---------------------------------------------------------------- what to draw
@@ -263,8 +272,10 @@ def catalog(p):
         svg = tile(p, "a" + names[0].replace("-", "").replace(".", ""), col, emblem, second=col2)
         for n in names:
             out["apps/" + n] = svg
-    for n in ("rbiplane", "rbiplanede", "start-here", "start-here-kde", "start-here-kde-plasma"):
+    for n in ("rbiplane", "rbiplanede"):
         out["apps/" + n] = plane_tile(p, "plane")
+    for n in ("start-here", "start-here-kde", "start-here-kde-plasma"):
+        out["places/" + n] = start_icon(p)
 
     categories = {
         "applications-internet": ("globe", P_["sky"], P_["dusk"]), "applications-games": ("gamepad", P_["storm"], P_["dusk"]),

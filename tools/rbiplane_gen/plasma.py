@@ -40,6 +40,9 @@ def surface_svg(name, r, margin, shadow_size, shadow_alpha, tint):
         svg.hint("hint-%s-margin" % side, 0, y, margin, margin)
         svg.hint("shadow-hint-%s-margin" % side, margin + 4, y, shadow_size, shadow_size)
         y += max(margin, shadow_size) + 4
+    # stretch the borders rather than tiling them: tiles leave seams at fractional scales
+    svg.hint("hint-stretch-borders", 0, y, 4, 4)
+    y += 8
     svg.grow(margin + shadow_size + 8, y)
     return svg.render(SCHEME_STYLE)
 

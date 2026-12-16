@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- RBiPlane Glass: widgets/tooltip.svg. Made by tools/build.py in https://github.com/Edx-X11/RBiPlaneDE (MIT). -->
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="66" height="214" viewBox="0 0 66 214">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="66" height="222" viewBox="0 0 66 222">
 <style type="text/css" id="current-color-scheme">.ColorScheme-Text{color:#f1dfe3;} .ColorScheme-Background{color:#24131b;} .ColorScheme-Highlight{color:#c46b78;} .ColorScheme-ViewBackground{color:#160c12;} .ColorScheme-ButtonBackground{color:#331a26;} .ColorScheme-NegativeText{color:#ec7a98;}</style>
 <defs>
 <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.06"/><stop offset="0.55" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
@@ -50,4 +50,5 @@
 <rect id="shadow-hint-left-margin" x="12" y="182" width="12" height="12" style="fill:#ff00ff;fill-opacity:0.6"/>
 <rect id="hint-right-margin" x="0" y="198" width="8" height="8" style="fill:#ff00ff;fill-opacity:0.6"/>
 <rect id="shadow-hint-right-margin" x="12" y="198" width="12" height="12" style="fill:#ff00ff;fill-opacity:0.6"/>
+<rect id="hint-stretch-borders" x="0" y="214" width="4" height="4" style="fill:#ff00ff;fill-opacity:0.6"/>
 </svg>
