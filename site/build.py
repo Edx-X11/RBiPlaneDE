@@ -127,7 +127,7 @@ def page(title: str, body: str, current: str, description: str, extra_head: str 
 <meta property="og:site_name" content="RBiPlaneDE">
 <meta property="og:image" content="{SITE_URL}og.jpg">
 <meta name="author" content="Maddie/Matta (E_DX)">{extra_head}
-<link rel="icon" href="rbiplane.svg" type="image/svg+xml">
+<link rel="icon" href="rbiplanede-icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/SourceSans3.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="edx-load.css">
 <script src="edx-load.js"></script>
@@ -135,7 +135,7 @@ def page(title: str, body: str, current: str, description: str, extra_head: str 
 <link rel="stylesheet" href="plane.css">
 </head>
 <body>
-<div class="edx-load follow-scheme" aria-hidden="true"><img src="rbiplane.svg" width="112" height="112" alt=""><p>RBiPlaneDE<span>plane.etworks.xyz</span></p><b><i></i></b></div>
+<div class="edx-load follow-scheme" aria-hidden="true"><img src="rbiplanede-icon.svg" width="112" height="112" alt=""><p>RBiPlaneDE<span>plane.etworks.xyz</span></p><b><i></i></b></div>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <a class="brand" href="index.html"><img class="brand-plane" src="rbiplane-start.svg" width="26" height="26" alt=""> RBiPlaneDE</a>
@@ -406,6 +406,7 @@ def main() -> None:
     (out / "CNAME").write_text("plane.etworks.xyz\n", encoding="utf-8")
     (out / ".nojekyll").write_text("", encoding="utf-8")
     shutil.copy(THEMES / "icons/hicolor/scalable/apps/rbiplane.svg", out / "rbiplane.svg")
+    shutil.copy(ROOT / "docs/rbiplanede-icon.svg", out / "rbiplanede-icon.svg")
     shutil.copy(THEMES / "icons/hicolor/scalable/apps/rbiplane-start.svg", out / "rbiplane-start.svg")
     shutil.copytree(THEMES / "icons/RBiPlane/scalable", out / "icons")
 
