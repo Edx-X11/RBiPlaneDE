@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Runs inside the virtual KWin session started by tests/plasma-session.sh.
 OUT="$1"
+echo "session script started: WAYLAND_DISPLAY=${WAYLAND_DISPLAY:-} DISPLAY=${DISPLAY:-}"
 cd "$HOME/rbiplanede" || exit 1
 
 shot() {
