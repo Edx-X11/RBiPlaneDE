@@ -3,6 +3,10 @@
 OUT="$1"
 echo "session script started: WAYLAND_DISPLAY=${WAYLAND_DISPLAY:-} DISPLAY=${DISPLAY:-}"
 cd "$HOME/rbiplanede" || exit 1
+# what startplasma would set: a Wayland Plasma session, so apps load KDE's platform
+# theme (colours, icons, fonts) and the shell runs as a Wayland client
+export XDG_SESSION_TYPE=wayland XDG_CURRENT_DESKTOP=KDE XDG_SESSION_DESKTOP=KDE KDE_FULL_SESSION=true KDE_SESSION_VERSION=6
+export QT_QPA_PLATFORM=wayland
 
 shot() {
     local name="$1"
@@ -21,7 +25,9 @@ qdbus() { if command -v qdbus6 >/dev/null; then qdbus6 "$@"; else qdbus "$@"; fi
 
 /usr/bin/kded6 >"$OUT/kded.log" 2>&1 &
 plasmashell --no-respawn >"$OUT/plasmashell.log" 2>&1 &
+shell=$!
 sleep 30
+if kill -0 "$shell" 2>/dev/null; then echo "plasmashell is running"; else echo "plasmashell stopped"; fi
 
 qdbus org.kde.KWin /KWin supportInformation >"$OUT/kwin-support.txt" 2>&1
 qdbus org.kde.KWin /Effects org.kde.kwin.Effects.loadedEffects >"$OUT/kwin-effects.txt" 2>&1
