@@ -31,10 +31,14 @@ if [ "${2:-}" != "--as-user" ]; then
 fi
 
 # ---- as the test user, inside a D-Bus session ----
-cd "$HOME/rbiplanede"
+cd "$HOME/rbiplanede" || exit 1
 set -x
 ./install.sh || exit 1
-plasma-apply-lookandfeel --list | tee "$OUT/lookandfeel-list.txt"
+plasma-apply-lookandfeel --list > "$OUT/lookandfeel-list.txt" 2>"$OUT/lookandfeel-list.err"
+echo "plasma-apply-lookandfeel --list: exit $?"
+cat "$OUT/lookandfeel-list.txt" "$OUT/lookandfeel-list.err"
+ls /usr/share/plasma/look-and-feel "$HOME/.local/share/plasma/look-and-feel"
+kpackagetool6 --type Plasma/LookAndFeel --list
 grep -q "org.etworks.rbiplane.desktop" "$OUT/lookandfeel-list.txt" || { echo "Plasma does not list the RBiPlane Global Theme"; exit 1; }
 grep -q "org.etworks.rbiplane.dawn.desktop" "$OUT/lookandfeel-list.txt" || { echo "Plasma does not list RBiPlane Dawn"; exit 1; }
 kpackagetool6 --type Plasma/Theme --list | tee "$OUT/plasma-styles.txt"
