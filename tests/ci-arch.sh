@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Runs inside an Arch Linux container in CI (see .github/workflows/):
 #
-#   docker run --device /dev/udmabuf -v "$PWD:/src" archlinux:latest bash /src/tests/ci-arch.sh MODE
+#   docker run --device /dev/udmabuf -v "$PWD:/src" ghcr.io/archlinux/archlinux:latest bash /src/tests/ci-arch.sh MODE
 #
 #   test     install Plasma, check the QML, run RBiPlaneDE in Plasma and check it
 #   release  the same, then make the release files in /src/out/release and publish them

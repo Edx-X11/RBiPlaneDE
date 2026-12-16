@@ -41,7 +41,7 @@ jobs:
         run: |
           dev=""; [ -e /dev/udmabuf ] && dev="--device /dev/udmabuf"
           # shellcheck disable=SC2086
-          docker run --rm $dev -e LANG=C.UTF-8 -v "$PWD:/src" archlinux:latest bash /src/tests/ci-arch.sh site
+          docker run --rm $dev -e LANG=C.UTF-8 -v "$PWD:/src" ghcr.io/archlinux/archlinux:latest bash /src/tests/ci-arch.sh site
           sudo chown -R "$(id -u)" _site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

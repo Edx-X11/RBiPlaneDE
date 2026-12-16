@@ -42,7 +42,7 @@ jobs:
         run: |
           dev=""; [ -e /dev/udmabuf ] && dev="--device /dev/udmabuf"
           # shellcheck disable=SC2086
-          docker run --rm $dev -e LANG=C.UTF-8 -v "$PWD:/src" archlinux:latest bash /src/tests/ci-arch.sh test
+          docker run --rm $dev -e LANG=C.UTF-8 -v "$PWD:/src" ghcr.io/archlinux/archlinux:latest bash /src/tests/ci-arch.sh test
       - name: Logs
         if: always()
         run: |
