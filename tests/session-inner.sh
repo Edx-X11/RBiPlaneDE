@@ -24,10 +24,10 @@ shot() {
 qdbus() { if command -v qdbus6 >/dev/null; then qdbus6 "$@"; else qdbus "$@"; fi; }
 
 /usr/bin/kded6 >"$OUT/kded.log" 2>&1 &
-plasmashell --no-respawn >"$OUT/plasmashell.log" 2>&1 &
+( plasmashell --no-respawn; echo "plasmashell exit status $?" ) >"$OUT/plasmashell.log" 2>&1 &
 shell=$!
 sleep 30
-if kill -0 "$shell" 2>/dev/null; then echo "plasmashell is running"; else echo "plasmashell stopped"; fi
+if kill -0 "$shell" 2>/dev/null; then echo "plasmashell is running"; else echo "plasmashell stopped:"; cat "$OUT/plasmashell.log"; fi
 
 qdbus org.kde.KWin /KWin supportInformation >"$OUT/kwin-support.txt" 2>&1
 qdbus org.kde.KWin /Effects org.kde.kwin.Effects.loadedEffects >"$OUT/kwin-effects.txt" 2>&1
