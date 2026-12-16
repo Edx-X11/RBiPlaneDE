@@ -65,6 +65,13 @@ qdbus org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript \
 sleep 6
 shot wallpaper-dynamic
 
+# the window frames with KWin's blur and background-contrast effects off, to tell the frames' own
+# shadow apart from what those effects draw at the corners
+for fx in blur contrast; do qdbus org.kde.KWin /Effects org.kde.kwin.Effects.unloadEffect "$fx" >/dev/null 2>&1; done
+sleep 3
+shot frames-no-blur
+for fx in blur contrast; do qdbus org.kde.KWin /Effects org.kde.kwin.Effects.loadEffect "$fx" >/dev/null 2>&1; done
+
 ksplashqml --test --window org.etworks.rbiplane.desktop >"$OUT/ksplash.log" 2>&1 &
 splash=$!
 sleep 5
