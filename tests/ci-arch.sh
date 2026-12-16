@@ -14,7 +14,7 @@ cd /src
 mkdir -p out
 
 pacman -Syu --noconfirm --needed git python python-pillow python-numpy python-dbus python-markdown \
-    plasma-workspace kwin spectacle konsole dolphin breeze breeze-icons sddm plymouth \
+    plasma-workspace plasma-desktop kwin spectacle konsole dolphin breeze breeze-icons sddm plymouth \
     qt6-declarative qt6-tools xorg-xwayland mesa noto-fonts dbus libcap base-devel github-cli >/dev/null
 if pacman -Si aurorae >/dev/null 2>&1; then pacman -S --noconfirm --needed aurorae >/dev/null; fi
 pacman -Q plasma-workspace kwin sddm mesa
