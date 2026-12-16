@@ -24,7 +24,9 @@ shot() {
 qdbus() { if command -v qdbus6 >/dev/null; then qdbus6 "$@"; else qdbus "$@"; fi; }
 
 /usr/bin/kded6 >"$OUT/kded.log" 2>&1 &
-( plasmashell --no-respawn; echo "plasmashell exit status $?" ) >"$OUT/plasmashell.log" 2>&1 &
+/usr/bin/kactivitymanagerd >"$OUT/kactivitymanagerd.log" 2>&1 &
+# The shell is Qt Quick; with no GPU to share it must draw in software too
+( QT_QUICK_BACKEND=software plasmashell --no-respawn; echo "plasmashell exit status $?" ) >"$OUT/plasmashell.log" 2>&1 &
 shell=$!
 sleep 30
 if kill -0 "$shell" 2>/dev/null; then echo "plasmashell is running"; else echo "plasmashell stopped:"; cat "$OUT/plasmashell.log"; fi
