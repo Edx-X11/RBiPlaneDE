@@ -11,7 +11,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from rbiplane_gen import aurorae, colors, icons, lnf, plasma, plymouth, sddm, wallpaper  # noqa: E402
+from rbiplane_gen import aurorae, colors, iconpack, icons, lnf, plasma, plymouth, sddm, wallpaper  # noqa: E402
 from rbiplane_gen.palette import ROOT, load  # noqa: E402
 
 OUT = os.path.join(ROOT, "themes")
@@ -34,6 +34,7 @@ def text_files():
     out["konsole/RBiPlane Dawn.profile"] = colors.konsole_profile("RBiPlaneRoseDawn", "RBiPlane Dawn")
     out.update(plasma.files(v))
     out.update(icons.files(rose, dawn))
+    out.update(iconpack.files(rose, dawn))
     out.update(lnf.files(rose, dawn, v))
     out.update(sddm.files(rose, v))
     out.update(plymouth.files(rose, v))

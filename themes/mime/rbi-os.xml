@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- RBI file types, so file managers show RBI's icons for them. From RBiPlaneDE (MIT). -->
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="text/x-rbiscript">
+    <comment>RBIScript program</comment>
+    <sub-class-of type="text/plain"/>
+    <generic-icon name="text-x-script"/>
+    <glob pattern="*.rbis"/>
+  </mime-type>
+  <mime-type type="application/x-rbicrate">
+    <comment>RBI Crate</comment>
+    <glob pattern="*.rbicrate"/>
+  </mime-type>
+</mime-info>
