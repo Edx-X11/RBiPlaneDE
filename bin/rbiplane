@@ -1,0 +1,185 @@
+#!/usr/bin/env bash
+# rbiplane: switch RBiPlaneDE on, between Rose and Dawn, and tiling on and off.
+# Part of https://github.com/Edx-X11/RBiPlaneDE (MIT).
+set -u
+
+VERSION="@VERSION@"
+ROSE_ID="org.etworks.rbiplane.desktop"
+DAWN_ID="org.etworks.rbiplane.dawn.desktop"
+
+if [ -t 1 ]; then
+    ACCENT=$'\e[38;2;231;163;173m'; GOOD=$'\e[38;2;143;214;165m'; WARN=$'\e[38;2;240;163;89m'
+    BAD=$'\e[38;2;236;122;152m'; DIM=$'\e[2m'; RESET=$'\e[0m'
+else
+    ACCENT=""; GOOD=""; WARN=""; BAD=""; DIM=""; RESET=""
+fi
+
+say()  { printf '%s\n' "$*"; }
+warn() { printf '%s%s%s\n' "$WARN" "$*" "$RESET" >&2; }
+die()  { printf '%s%s%s\n' "$BAD" "$*" "$RESET" >&2; exit 1; }
+
+have() { command -v "$1" >/dev/null 2>&1; }
+
+# KDE's config tools have a 6 in their names on Plasma 6.
+kread()  { if have kreadconfig6; then kreadconfig6 "$@"; else kreadconfig5 "$@"; fi; }
+kwrite() { if have kwriteconfig6; then kwriteconfig6 "$@"; else kwriteconfig5 "$@"; fi; }
+
+kwin_reconfigure() {
+    if have qdbus6; then
+        qdbus6 org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || true
+    elif have dbus-send; then
+        dbus-send --session --type=method_call --dest=org.kde.KWin /KWin org.kde.KWin.reconfigure >/dev/null 2>&1 || true
+    fi
+}
+
+theme_installed() {
+    local id="$1"
+    for dir in "${XDG_DATA_HOME:-$HOME/.local/share}" ${XDG_DATA_DIRS:-/usr/local/share:/usr/share}; do
+        for d in ${dir//:/ }; do
+            [ -f "$d/plasma/look-and-feel/$id/metadata.json" ] && return 0
+        done
+    done
+    return 1
+}
+
+name_of() {
+    case "$1" in
+        "$ROSE_ID") echo "RBiPlane" ;;
+        "$DAWN_ID") echo "RBiPlane Dawn" ;;
+        "") echo "(not set)" ;;
+        *) echo "$1" ;;
+    esac
+}
+
+usage() {
+    cat <<EOF
+rbiplane $VERSION: RBiPlaneDE for KDE Plasma
+
+  rbiplane apply rose     dark rose glass (E_DX Rose)
+  rbiplane apply dawn     light rose glass (Rose Dawn)
+  rbiplane apply auto     Rose at night and Dawn by day, switched by Plasma (6.5 or newer)
+  rbiplane apply ... --layout
+                          also set up the RBiPlane taskbar (this replaces your panels)
+  rbiplane tiling on|off  turn Krohnkite tiling on or off
+  rbiplane status         show what is in use
+  rbiplane version
+
+Install the themes first with install.sh from the RBiPlaneDE repository.
+EOF
+}
+
+apply_theme() {
+    local which="${1:-}" layout="${2:-}"
+    have plasma-apply-lookandfeel || die "plasma-apply-lookandfeel was not found. RBiPlaneDE needs KDE Plasma 6."
+    theme_installed "$ROSE_ID" || die "The RBiPlane themes are not installed. Run install.sh from the RBiPlaneDE repository first."
+
+    local id
+    case "$which" in
+        rose) id="$ROSE_ID" ;;
+        dawn) id="$DAWN_ID" ;;
+        auto)
+            local hour
+            hour=$(date +%H); hour=$((10#$hour))
+            if [ "$hour" -ge 7 ] && [ "$hour" -lt 19 ]; then id="$DAWN_ID"; else id="$ROSE_ID"; fi
+            ;;
+        *) usage; exit 2 ;;
+    esac
+
+    if [ "$layout" = "--layout" ]; then
+        plasma-apply-lookandfeel --apply "$id" --resetLayout || die "Plasma could not apply $(name_of "$id")."
+    else
+        plasma-apply-lookandfeel --apply "$id" || die "Plasma could not apply $(name_of "$id")."
+    fi
+
+    # Applying a theme turns Plasma's day and night switching off; turn it back on for auto.
+    if [ "$which" = auto ]; then
+        kwrite --file kdeglobals --group KDE --key DefaultLightLookAndFeel "$DAWN_ID"
+        kwrite --file kdeglobals --group KDE --key DefaultDarkLookAndFeel "$ROSE_ID"
+        kwrite --file kdeglobals --group KDE --key AutomaticLookAndFeel true
+    fi
+
+    # glass needs KWin's blur and background contrast effects
+    kwrite --file kwinrc --group Plugins --key blurEnabled true
+    kwrite --file kwinrc --group Plugins --key contrastEnabled true
+    kwin_reconfigure
+
+    # the Konsole profile that matches
+    if [ -f "${XDG_DATA_HOME:-$HOME/.local/share}/konsole/RBiPlane.profile" ]; then
+        if [ "$id" = "$DAWN_ID" ]; then
+            kwrite --file konsolerc --group "Desktop Entry" --key DefaultProfile "RBiPlane Dawn.profile"
+        else
+            kwrite --file konsolerc --group "Desktop Entry" --key DefaultProfile "RBiPlane.profile"
+        fi
+    fi
+
+    say "${GOOD}Applied $(name_of "$id").${RESET}"
+    if [ "$which" = auto ]; then
+        say "Plasma will switch to RBiPlane Dawn by day and RBiPlane at night."
+        say "${DIM}Change the times in System Settings > Colours & Themes > Global Theme.${RESET}"
+    fi
+}
+
+tiling() {
+    local want="${1:-status}"
+    local installed=no
+    for d in "${XDG_DATA_HOME:-$HOME/.local/share}/kwin/scripts/krohnkite" /usr/share/kwin/scripts/krohnkite /usr/local/share/kwin/scripts/krohnkite; do
+        [ -d "$d" ] && installed=yes
+    done
+    case "$want" in
+        on)
+            if [ "$installed" = no ]; then
+                warn "Krohnkite is not installed."
+                say "Get it from the AUR (kwin-scripts-krohnkite), or in System Settings > Window Management >"
+                say "KWin Scripts > Get New. Plasma's own tiling (Meta+T) works without it."
+                exit 1
+            fi
+            kwrite --file kwinrc --group Plugins --key krohnkiteEnabled true
+            kwin_reconfigure
+            say "${GOOD}Tiling is on.${RESET} Windows now arrange themselves; Meta+T keeps Plasma's own tile editor."
+            ;;
+        off)
+            kwrite --file kwinrc --group Plugins --key krohnkiteEnabled false
+            kwin_reconfigure
+            say "Tiling is off."
+            ;;
+        status)
+            if [ "$(kread --file kwinrc --group Plugins --key krohnkiteEnabled)" = true ]; then say "on"; else say "off"; fi
+            ;;
+        *) usage; exit 2 ;;
+    esac
+}
+
+status() {
+    local lnf auto light dark style deco scheme tile
+    lnf=$(kread --file kdeglobals --group KDE --key LookAndFeelPackage)
+    auto=$(kread --file kdeglobals --group KDE --key AutomaticLookAndFeel)
+    light=$(kread --file kdeglobals --group KDE --key DefaultLightLookAndFeel)
+    dark=$(kread --file kdeglobals --group KDE --key DefaultDarkLookAndFeel)
+    style=$(kread --file plasmarc --group Theme --key name)
+    deco=$(kread --file kwinrc --group org.kde.kdecoration2 --key theme)
+    scheme=$(kread --file kdeglobals --group General --key ColorScheme)
+    tile=$(tiling status)
+    printf 'Global Theme   %s%s%s\n' "$ACCENT" "$(name_of "$lnf")" "$RESET"
+    printf 'Plasma style   %s\n' "${style:-default}"
+    printf 'Window frames  %s\n' "${deco#__aurorae__svg__}"
+    case "$scheme" in
+        RBiPlaneRose) scheme="RBiPlane Rose" ;;
+        RBiPlaneRoseDawn) scheme="RBiPlane Rose Dawn" ;;
+    esac
+    printf 'Colours        %s\n' "${scheme:-(default)}"
+    if [ "$auto" = true ]; then
+        printf 'Day and night  %son%s (%s by day, %s at night)\n' "$GOOD" "$RESET" "$(name_of "$light")" "$(name_of "$dark")"
+    else
+        printf 'Day and night  off\n'
+    fi
+    printf 'Tiling         %s\n' "$tile"
+}
+
+case "${1:-}" in
+    apply) shift; apply_theme "${1:-}" "${2:-}" ;;
+    tiling) shift; tiling "${1:-status}" ;;
+    status) status ;;
+    version|--version|-v) say "rbiplane $VERSION" ;;
+    help|--help|-h|"") usage ;;
+    *) usage; exit 2 ;;
+esac

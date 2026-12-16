@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=RBiPlane
+Description=Rose glass boot splash for RBiPlaneDE
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/rbiplane
+ScriptFile=/usr/share/plymouth/themes/rbiplane/rbiplane.script

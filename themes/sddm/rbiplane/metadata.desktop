@@ -1,0 +1,15 @@
+[SddmGreeterTheme]
+Name=RBiPlane
+Description=Rose glass login screen for RBiPlaneDE
+Author=E_DX (Edx-X11)
+Copyright=(c) 2026 E_DX (Edx-X11)
+License=MIT
+Type=sddm-theme
+Version=0.1.0
+Website=https://github.com/Edx-X11/RBiPlaneDE
+Screenshot=preview.png
+MainScript=Main.qml
+ConfigFile=theme.conf
+Theme-Id=rbiplane
+Theme-API=2.0
+QtVersion=6

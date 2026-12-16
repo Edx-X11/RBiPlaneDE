@@ -1,0 +1,20 @@
+{
+    "KPackageStructure": "Plasma/Theme",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Email": "142403504+Edx-X11@users.noreply.github.com",
+                "Name": "E_DX (Edx-X11)"
+            }
+        ],
+        "Category": "",
+        "Description": "Rose glass panels and pop-ups for RBiPlaneDE. Follows your colour scheme.",
+        "EnabledByDefault": true,
+        "Id": "rbiplane-glass",
+        "License": "MIT",
+        "Name": "RBiPlane Glass",
+        "Version": "0.1.0",
+        "Website": "https://github.com/Edx-X11/RBiPlaneDE"
+    },
+    "X-Plasma-API": "5.0"
+}

@@ -1,0 +1,16 @@
+{
+    "KPackageStructure": "Wallpaper/Images",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Email": "142403504+Edx-X11@users.noreply.github.com",
+                "Name": "E_DX (Edx-X11)"
+            }
+        ],
+        "Id": "RBiPlane",
+        "License": "MIT",
+        "Name": "RBiPlane",
+        "Description": "Panes of rose glass at dusk (dark) and at dawn (light).",
+        "Version": "0.1.0"
+    }
+}

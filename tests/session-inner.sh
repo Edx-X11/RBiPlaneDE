@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# Runs inside the virtual KWin session started by tests/plasma-session.sh.
+OUT="$1"
+cd "$HOME/rbiplanede" || exit 1
+
+shot() {
+    local name="$1"
+    if timeout 30 spectacle --background --nonotify --fullscreen --output "$OUT/$name.png" >"$OUT/spectacle-$name.log" 2>&1 \
+        && [ -s "$OUT/$name.png" ]; then
+        echo "screenshot (spectacle): $name"
+    elif timeout 30 python3 tests/screenshot.py "$OUT/$name.png" >"$OUT/screenshot-$name.log" 2>&1; then
+        echo "screenshot (D-Bus): $name"
+    else
+        echo "could not take screenshot $name"
+        cat "$OUT/spectacle-$name.log" "$OUT/screenshot-$name.log" 2>/dev/null | tail -n 20
+    fi
+}
+
+qdbus() { if command -v qdbus6 >/dev/null; then qdbus6 "$@"; else qdbus "$@"; fi; }
+
+/usr/bin/kded6 >"$OUT/kded.log" 2>&1 &
+plasmashell --no-respawn >"$OUT/plasmashell.log" 2>&1 &
+sleep 30
+
+qdbus org.kde.KWin /KWin supportInformation >"$OUT/kwin-support.txt" 2>&1
+qdbus org.kde.KWin /Effects org.kde.kwin.Effects.loadedEffects >"$OUT/kwin-effects.txt" 2>&1
+
+konsole --workdir "$HOME" -e bash -c 'rbiplane status; echo; exec bash' >"$OUT/konsole.log" 2>&1 &
+sleep 4
+dolphin "$HOME" >"$OUT/dolphin.log" 2>&1 &
+sleep 10
+shot desktop-rose
+
+qdbus org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.activateLauncherMenu >/dev/null 2>&1
+sleep 4
+shot launcher-rose
+qdbus org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.activateLauncherMenu >/dev/null 2>&1
+sleep 2
+
+rbiplane apply dawn >"$OUT/apply-dawn.log" 2>&1
+sleep 12
+shot desktop-dawn
+rbiplane status >"$OUT/status-dawn.txt" 2>&1
+qdbus org.kde.KWin /KWin supportInformation >"$OUT/kwin-support-dawn.txt" 2>&1
+
+rbiplane apply auto >"$OUT/apply-auto.log" 2>&1
+rbiplane status >"$OUT/status-auto.txt" 2>&1
+
+ksplashqml --test --window org.etworks.rbiplane.desktop >"$OUT/ksplash.log" 2>&1 &
+splash=$!
+sleep 5
+shot splash
+kill "$splash" 2>/dev/null
+
+if command -v sddm-greeter-qt6 >/dev/null; then
+    sddm-greeter-qt6 --test-mode --theme "$HOME/rbiplanede/themes/sddm/rbiplane" >"$OUT/sddm.log" 2>&1 &
+    greeter=$!
+    sleep 8
+    shot login
+    kill "$greeter" 2>/dev/null
+fi
+
+sleep 1
+exit 0

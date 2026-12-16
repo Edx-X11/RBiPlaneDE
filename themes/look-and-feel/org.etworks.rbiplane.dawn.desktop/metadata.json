@@ -1,0 +1,18 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Email": "142403504+Edx-X11@users.noreply.github.com",
+                "Name": "E_DX (Edx-X11)"
+            }
+        ],
+        "Category": "",
+        "Description": "RBiPlane in Rose Dawn: light rose glass for the daytime.",
+        "Id": "org.etworks.rbiplane.dawn.desktop",
+        "License": "MIT",
+        "Name": "RBiPlane Dawn",
+        "Version": "0.1.0",
+        "Website": "https://github.com/Edx-X11/RBiPlaneDE"
+    }
+}
