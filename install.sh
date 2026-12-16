@@ -74,6 +74,10 @@ install_data() {
     for wp in "$THEMES"/wallpapers/*; do
         copy_tree "$wp" "$data/wallpapers/$(basename "$wp")"
     done
+    # wallpaper plugins (the dynamic wallpaper) live in Plasma's own folder, not with the pictures
+    for plugin in "$THEMES"/plasma/wallpapers/*; do
+        copy_tree "$plugin" "$data/plasma/wallpapers/$(basename "$plugin")"
+    done
     for theme in "$THEMES"/icons/*/; do
         theme="${theme%/}"
         [ "$(basename "$theme")" = hicolor ] && continue
@@ -112,6 +116,7 @@ uninstall)
     for d in "$data/plasma/desktoptheme/rbiplane-glass" \
              "$data/plasma/look-and-feel/org.etworks.rbiplane.desktop" \
              "$data/plasma/look-and-feel/org.etworks.rbiplane.dawn.desktop" \
+             "$data/plasma/wallpapers/org.etworks.rbiplane.dynamic" \
              "$data/aurorae/themes/RBiPlaneAero" "$data/aurorae/themes/RBiPlaneAeroDawn" \
              "$data/icons/RBiPlane" "$data/icons/RBiPlane-Dawn" \
              "$data"/wallpapers/RBiPlane*; do
@@ -139,7 +144,7 @@ say "  Plasma style    RBiPlane Glass"
 say "  Window frames   RBiPlane Aero, RBiPlane Aero Dawn"
 say "  Colours         RBiPlane Rose, RBiPlane Rose Dawn"
 say "  Icons           RBiPlane, RBiPlane Dawn (with RBI file types)"
-say "  Wallpapers      RBiPlane and friends (dark and light)"
+say "  Wallpapers      RBiPlane and friends (dark and light), RBiPlane Dynamic"
 say "  Konsole         RBiPlane profiles"
 say "  Command         $BIN/rbiplane"
 case ":$PATH:" in *":$BIN:"*) ;; *) say "  ($BIN is not on your PATH; add it, or run $BIN/rbiplane)";; esac
