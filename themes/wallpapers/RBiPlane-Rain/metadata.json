@@ -1,0 +1,16 @@
+{
+    "KPackageStructure": "Wallpaper/Images",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Email": "142403504+Edx-X11@users.noreply.github.com",
+                "Name": "E_DX (Edx-X11)"
+            }
+        ],
+        "Id": "RBiPlane-Rain",
+        "License": "MIT",
+        "Name": "RBiPlane Rain",
+        "Description": "Glasgow rain on a window, city lights blurred behind it. Light by day, dark at night.",
+        "Version": "0.1.0"
+    }
+}

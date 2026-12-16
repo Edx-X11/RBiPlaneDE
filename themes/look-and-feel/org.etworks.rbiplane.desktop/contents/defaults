@@ -6,7 +6,7 @@ widgetStyle=Breeze
 ColorScheme=RBiPlaneRose
 
 [kdeglobals][Icons]
-Theme=breeze-dark
+Theme=RBiPlane
 
 [plasmarc][Theme]
 name=rbiplane-glass

@@ -23,7 +23,7 @@ if [ "${2:-}" != "--as-user" ]; then
     chown tester:tester /tmp/xdg-tester
     chmod 700 /tmp/xdg-tester
     runuser -u tester -- env -i HOME=/home/tester USER=tester LOGNAME=tester PATH=/home/tester/.local/bin:/usr/local/bin:/usr/bin \
-        XDG_RUNTIME_DIR=/tmp/xdg-tester LANG=en_GB.UTF-8 \
+        XDG_RUNTIME_DIR=/tmp/xdg-tester LANG=C.UTF-8 XDG_CONFIG_DIRS=/home/tester/.config/kdedefaults:/etc/xdg \
         dbus-run-session -- bash /home/tester/rbiplanede/tests/plasma-session.sh "$OUT" --as-user
     status=$?
     echo "session finished with status $status"

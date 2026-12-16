@@ -209,6 +209,44 @@ class Packages(unittest.TestCase):
             self.assertTrue(os.path.exists(os.path.join(base, img)), "rbiplane.script uses a missing picture: " + img)
 
 
+class Icons(unittest.TestCase):
+    def test_icon_themes(self):
+        import xml.etree.ElementTree as ET
+        for theme, inherits in (("RBiPlane", "breeze-dark"), ("RBiPlane-Dawn", "breeze")):
+            base = os.path.join(T, "icons", theme)
+            idx = ini(os.path.join(base, "index.theme"))
+            self.assertTrue(idx["Icon Theme"]["Inherits"].startswith(inherits))
+            dirs = idx["Icon Theme"]["Directories"].split(",")
+            for d in dirs:
+                self.assertIn(d, idx, theme + ": no section for " + d)
+                self.assertTrue(os.path.isdir(os.path.join(base, d)), theme + ": no folder " + d)
+                self.assertEqual(idx[d]["Type"], "Scalable")
+            names = set()
+            for d in dirs:
+                for f in glob.glob(os.path.join(base, d, "*.svg")):
+                    root = ET.parse(f).getroot()
+                    self.assertEqual(root.tag, "{http://www.w3.org/2000/svg}svg", f)
+                    self.assertEqual(root.get("viewBox"), "0 0 64 64", f)
+                    names.add(os.path.basename(f)[:-4])
+            # the names the rest of RBiPlaneDE and RBI's apps rely on
+            for needed in ("folder", "user-home", "folder-download", "start-here", "rbiplane", "rb-term", "rbiscript",
+                           "text-x-rbiscript", "application-x-rbicrate", "utilities-terminal", "system-file-manager",
+                           "drive-harddisk", "application-x-cd-image", "user-trash"):
+                self.assertIn(needed, names, theme + ": no icon " + needed)
+            self.assertGreater(len(names), 200)
+
+    def test_mime(self):
+        import xml.etree.ElementTree as ET
+        root = ET.parse(os.path.join(T, "mime/rbi-os.xml")).getroot()
+        ns = "{http://www.freedesktop.org/standards/shared-mime-info}"
+        types = {m.get("type"): [g.get("pattern") for g in m.iter(ns + "glob")] for m in root.iter(ns + "mime-type")}
+        self.assertEqual(types["text/x-rbiscript"], ["*.rbis"])
+        self.assertEqual(types["application/x-rbicrate"], ["*.rbicrate"])
+        for t in types:
+            icon = t.replace("/", "-")
+            self.assertTrue(os.path.exists(os.path.join(T, "icons/RBiPlane/scalable/mimetypes", icon + ".svg")), icon)
+
+
 class Colours(unittest.TestCase):
     def test_readable(self):
         for path in glob.glob(os.path.join(T, "color-schemes/*.colors")):

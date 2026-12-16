@@ -1,0 +1,16 @@
+{
+    "KPackageStructure": "Wallpaper/Images",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Email": "142403504+Edx-X11@users.noreply.github.com",
+                "Name": "E_DX (Edx-X11)"
+            }
+        ],
+        "Id": "RBiPlane-Contours",
+        "License": "MIT",
+        "Name": "RBiPlane Contours",
+        "Description": "Height lines over loch-side hills, like a walker's map. Light by day, dark at night.",
+        "Version": "0.1.0"
+    }
+}

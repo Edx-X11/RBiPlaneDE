@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Settings for the RBiPlane Dynamic wallpaper (RBiPlaneDE, MIT). -->
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0 http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
+  <kcfgfile name=""/>
+  <group name="General">
+    <entry name="Scene" type="String">
+      <label>Which picture: panes, petals, contours, ribbons or rain</label>
+      <default>panes</default>
+    </entry>
+    <entry name="DawnHour" type="Int"><label>When dawn starts</label><default>6</default></entry>
+    <entry name="DayHour" type="Int"><label>When day starts</label><default>9</default></entry>
+    <entry name="DuskHour" type="Int"><label>When dusk starts</label><default>18</default></entry>
+    <entry name="NightHour" type="Int"><label>When night starts</label><default>21</default></entry>
+    <entry name="FadeMinutes" type="Int"><label>How long each change takes</label><default>60</default></entry>
+    <entry name="FixedStage" type="String">
+      <label>Keep one time of day (dawn, day, dusk or night); empty follows the clock</label>
+      <default></default>
+    </entry>
+  </group>
+</kcfg>

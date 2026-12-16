@@ -71,7 +71,16 @@ install_data() {
     for deco in "$THEMES"/aurorae/*; do
         copy_tree "$deco" "$data/aurorae/themes/$(basename "$deco")"
     done
-    copy_tree "$THEMES/wallpapers/RBiPlane" "$data/wallpapers/RBiPlane"
+    for wp in "$THEMES"/wallpapers/*; do
+        copy_tree "$wp" "$data/wallpapers/$(basename "$wp")"
+    done
+    for theme in "$THEMES"/icons/*/; do
+        theme="${theme%/}"
+        [ "$(basename "$theme")" = hicolor ] && continue
+        copy_tree "$theme" "$data/icons/$(basename "$theme")"
+    done
+    mkdir -p "$data/mime/packages"
+    cp -- "$THEMES/mime/rbi-os.xml" "$data/mime/packages/rbi-os.xml"
     sed "s/@VERSION@/$VERSION/" "$HERE/bin/rbiplane" > "$bin/rbiplane"
     chmod 755 "$bin/rbiplane"
 }
@@ -99,14 +108,16 @@ uninstall)
         "$data/konsole/RBiPlaneRose.colorscheme" "$data/konsole/RBiPlaneRoseDawn.colorscheme" \
         "$data/konsole/RBiPlane.profile" "$data/konsole/RBiPlane Dawn.profile" \
         "$data/icons/hicolor/scalable/apps/rbiplane.svg" "$data/icons/hicolor/scalable/apps/rbiplane-start.svg" \
-        "$HOME/.local/bin/rbiplane"
+        "$HOME/.local/bin/rbiplane" "$data/mime/packages/rbi-os.xml"
     for d in "$data/plasma/desktoptheme/rbiplane-glass" \
              "$data/plasma/look-and-feel/org.etworks.rbiplane.desktop" \
              "$data/plasma/look-and-feel/org.etworks.rbiplane.dawn.desktop" \
              "$data/aurorae/themes/RBiPlaneAero" "$data/aurorae/themes/RBiPlaneAeroDawn" \
-             "$data/wallpapers/RBiPlane"; do
+             "$data/icons/RBiPlane" "$data/icons/RBiPlane-Dawn" \
+             "$data"/wallpapers/RBiPlane*; do
         if [ -d "$d" ]; then rm -r -- "$d"; fi
     done
+    if command -v update-mime-database >/dev/null 2>&1 && [ -d "$data/mime" ]; then update-mime-database "$data/mime" >/dev/null 2>&1 || true; fi
     say "Removed RBiPlaneDE from your account."
     say "If RBiPlane was in use, pick another Global Theme in System Settings."
     if [ -d /usr/share/sddm/themes/rbiplane ] || [ -d /usr/share/plymouth/themes/rbiplane ]; then
@@ -121,12 +132,14 @@ esac
 DATA="${XDG_DATA_HOME:-$HOME/.local/share}"
 BIN="$HOME/.local/bin"
 install_data "$DATA" "$BIN"
+if command -v update-mime-database >/dev/null 2>&1; then update-mime-database "$DATA/mime" >/dev/null 2>&1 || true; fi
 say "Installed RBiPlaneDE $VERSION for $(id -un):"
 say "  Global Themes   RBiPlane, RBiPlane Dawn"
 say "  Plasma style    RBiPlane Glass"
 say "  Window frames   RBiPlane Aero, RBiPlane Aero Dawn"
 say "  Colours         RBiPlane Rose, RBiPlane Rose Dawn"
-say "  Wallpaper       RBiPlane (dark and light)"
+say "  Icons           RBiPlane, RBiPlane Dawn (with RBI file types)"
+say "  Wallpapers      RBiPlane and friends (dark and light)"
 say "  Konsole         RBiPlane profiles"
 say "  Command         $BIN/rbiplane"
 case ":$PATH:" in *":$BIN:"*) ;; *) say "  ($BIN is not on your PATH; add it, or run $BIN/rbiplane)";; esac

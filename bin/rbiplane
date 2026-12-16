@@ -24,6 +24,17 @@ have() { command -v "$1" >/dev/null 2>&1; }
 kread()  { if have kreadconfig6; then kreadconfig6 "$@"; else kreadconfig5 "$@"; fi; }
 kwrite() { if have kwriteconfig6; then kwriteconfig6 "$@"; else kwriteconfig5 "$@"; fi; }
 
+# Global Themes write their choices to ~/.config/kdedefaults, which a Plasma session
+# reads through XDG_CONFIG_DIRS. Outside a session, look there ourselves.
+kget() {
+    local file="$1" group="$2" key="$3" value
+    value=$(kread --file "$file" --group "$group" --key "$key")
+    if [ -z "$value" ] && [ -f "${XDG_CONFIG_HOME:-$HOME/.config}/kdedefaults/$file" ]; then
+        value=$(kread --file "${XDG_CONFIG_HOME:-$HOME/.config}/kdedefaults/$file" --group "$group" --key "$key")
+    fi
+    printf '%s' "$value"
+}
+
 kwin_reconfigure() {
     if have qdbus6; then
         qdbus6 org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || true
@@ -60,6 +71,9 @@ rbiplane $VERSION: RBiPlaneDE for KDE Plasma
   rbiplane apply auto     Rose at night and Dawn by day, switched by Plasma (6.5 or newer)
   rbiplane apply ... --layout
                           also set up the RBiPlane taskbar (this replaces your panels)
+  rbiplane wallpaper NAME [--dynamic]
+                          NAME is panes, petals, contours, ribbons or rain. Plain: light by day,
+                          dark at night. --dynamic: fade through dawn, day, dusk and night.
   rbiplane tiling on|off  turn Krohnkite tiling on or off
   rbiplane status         show what is in use
   rbiplane version
@@ -149,15 +163,53 @@ tiling() {
     esac
 }
 
+wallpaper() {
+    local scene="${1:-}" mode="${2:-}" pkg
+    case "$scene" in
+        panes) pkg="RBiPlane" ;;
+        petals) pkg="RBiPlane-Petals" ;;
+        contours) pkg="RBiPlane-Contours" ;;
+        ribbons) pkg="RBiPlane-Ribbons" ;;
+        rain) pkg="RBiPlane-Rain" ;;
+        *) usage; exit 2 ;;
+    esac
+    have qdbus6 || have qdbus || die "qdbus6 was not found (it comes with Qt's tools, qt6-tools on Arch)."
+    local q=qdbus6; have qdbus6 || q=qdbus
+    local script
+    if [ "$mode" = "--dynamic" ]; then
+        script="var all = desktops(); for (var i = 0; i < all.length; i++) { var d = all[i];
+            d.wallpaperPlugin = 'org.etworks.rbiplane.dynamic';
+            d.currentConfigGroup = ['Wallpaper', 'org.etworks.rbiplane.dynamic', 'General'];
+            d.writeConfig('Scene', '$scene'); d.writeConfig('FixedStage', ''); }"
+    else
+        local path=""
+        for d in "${XDG_DATA_HOME:-$HOME/.local/share}/wallpapers/$pkg" "/usr/share/wallpapers/$pkg" "/usr/local/share/wallpapers/$pkg"; do
+            if [ -d "$d" ]; then path="$d"; break; fi
+        done
+        [ -n "$path" ] || die "The $pkg wallpaper is not installed. Run install.sh first."
+        script="var all = desktops(); for (var i = 0; i < all.length; i++) { var d = all[i];
+            d.wallpaperPlugin = 'org.kde.image';
+            d.currentConfigGroup = ['Wallpaper', 'org.kde.image', 'General'];
+            d.writeConfig('Image', 'file://$path'); }"
+    fi
+    "$q" org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$script" >/dev/null \
+        || die "Plasma did not answer. Is the desktop running?"
+    if [ "$mode" = "--dynamic" ]; then
+        say "${GOOD}Wallpaper: $pkg, fading through dawn, day, dusk and night.${RESET}"
+    else
+        say "${GOOD}Wallpaper: $pkg (light by day, dark at night).${RESET}"
+    fi
+}
+
 status() {
     local lnf auto light dark style deco scheme tile
-    lnf=$(kread --file kdeglobals --group KDE --key LookAndFeelPackage)
+    lnf=$(kget kdeglobals KDE LookAndFeelPackage)
     auto=$(kread --file kdeglobals --group KDE --key AutomaticLookAndFeel)
     light=$(kread --file kdeglobals --group KDE --key DefaultLightLookAndFeel)
     dark=$(kread --file kdeglobals --group KDE --key DefaultDarkLookAndFeel)
-    style=$(kread --file plasmarc --group Theme --key name)
-    deco=$(kread --file kwinrc --group org.kde.kdecoration2 --key theme)
-    scheme=$(kread --file kdeglobals --group General --key ColorScheme)
+    style=$(kget plasmarc Theme name)
+    deco=$(kget kwinrc org.kde.kdecoration2 theme)
+    scheme=$(kget kdeglobals General ColorScheme)
     tile=$(tiling status)
     printf 'Global Theme   %s%s%s\n' "$ACCENT" "$(name_of "$lnf")" "$RESET"
     printf 'Plasma style   %s\n' "${style:-default}"
@@ -178,6 +230,7 @@ status() {
 case "${1:-}" in
     apply) shift; apply_theme "${1:-}" "${2:-}" ;;
     tiling) shift; tiling "${1:-status}" ;;
+    wallpaper) shift; wallpaper "${1:-}" "${2:-}" ;;
     status) status ;;
     version|--version|-v) say "rbiplane $VERSION" ;;
     help|--help|-h|"") usage ;;

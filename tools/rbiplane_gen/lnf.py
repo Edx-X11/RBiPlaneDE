@@ -47,7 +47,7 @@ def defaults(p):
         "[kwinrc][WindowSwitcher]\nLayoutName=org.kde.breeze.desktop\n\n"
         "[ksplashrc][KSplash]\nEngine=KSplashQML\nTheme=%s\n\n"
         "[KSplash]\nTheme=%s\n"
-    ) % (colors.scheme_id(p), "breeze" if p.light else "breeze-dark", aurorae.theme_id(p), package_id(p), package_id(p))
+    ) % (colors.scheme_id(p), "RBiPlane-Dawn" if p.light else "RBiPlane", aurorae.theme_id(p), package_id(p), package_id(p))
 
 
 LAYOUT = """// RBiPlaneDE desktop layout: one floating glass taskbar along the bottom.
