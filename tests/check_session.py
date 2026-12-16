@@ -70,6 +70,15 @@ if rose is not None and dawn is not None:
     strip = rose.crop((w // 4, h - 40, 3 * w // 4, h - 12))
     r, g, b = ImageStat.Stat(strip).mean
     need(r > g and r >= b - 4, "the taskbar is tinted rose (mean colour %d,%d,%d)" % (r, g, b))
+dyn = shot("wallpaper-dynamic")
+need(dyn is not None, "took a screenshot with the dynamic wallpaper")
+if dyn is not None:
+    # the wallpaper fills the desktop above the taskbar: it must be a picture, not black or flat
+    w, h = dyn.size
+    top = dyn.crop((0, 0, w, h - 60)).resize((160, 90))
+    mean = ImageStat.Stat(top.convert("L")).mean[0]
+    spread = max(ImageStat.Stat(top).stddev)
+    need(mean > 25 and spread > 6, "the dynamic wallpaper draws a picture (brightness %.0f, contrast %.1f)" % (mean, spread))
 need(shot("splash") is not None, "took a screenshot of the splash screen")
 if os.path.exists("/usr/bin/sddm-greeter-qt6"):
     need(shot("login") is not None, "took a screenshot of the login screen")
@@ -78,7 +87,7 @@ for line in notes + problems:
     print(line)
 
 if "--print-screenshots" in sys.argv:
-    for name in ("desktop-rose", "launcher-rose", "desktop-dawn", "splash", "login"):
+    for name in ("desktop-rose", "launcher-rose", "desktop-dawn", "wallpaper-dynamic", "splash", "login"):
         img = shot(name)
         if img is None:
             continue

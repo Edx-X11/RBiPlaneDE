@@ -57,6 +57,14 @@ qdbus org.kde.KWin /KWin supportInformation >"$OUT/kwin-support-dawn.txt" 2>&1
 rbiplane apply auto >"$OUT/apply-auto.log" 2>&1
 rbiplane status >"$OUT/status-auto.txt" 2>&1
 
+# the dynamic wallpaper, pinned to dusk so the picture is the same on every run
+rbiplane wallpaper rain --dynamic >"$OUT/wallpaper-dynamic.log" 2>&1
+qdbus org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript \
+    "var d = desktops()[0]; d.currentConfigGroup = ['Wallpaper', 'org.etworks.rbiplane.dynamic', 'General']; d.writeConfig('FixedStage', 'dusk');" \
+    >>"$OUT/wallpaper-dynamic.log" 2>&1
+sleep 6
+shot wallpaper-dynamic
+
 ksplashqml --test --window org.etworks.rbiplane.desktop >"$OUT/ksplash.log" 2>&1 &
 splash=$!
 sleep 5
