@@ -13,7 +13,7 @@
         "Id": "rbiplane-glass",
         "License": "MIT",
         "Name": "RBiPlane Glass",
-        "Version": "0.1.0",
+        "Version": "0.1",
         "Website": "https://github.com/Edx-X11/RBiPlaneDE"
     },
     "X-Plasma-API": "5.0"

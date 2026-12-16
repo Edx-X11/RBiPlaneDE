@@ -1,0 +1,23 @@
+# Maintainer: E_DX (Edx-X11) <142403504+Edx-X11@users.noreply.github.com>
+# RBiPlaneDE for Arch Linux and CachyOS. Each GitHub release also carries a
+# PKGBUILD with the exact version and checksum filled in, and a built package.
+pkgname=rbiplanede
+pkgver=@VERSION@
+pkgrel=1
+pkgdesc="Rose glass for KDE Plasma 6: Global Themes, glass Plasma style, Aero window frames, icons, wallpapers"
+arch=('any')
+url="https://github.com/Edx-X11/RBiPlaneDE"
+license=('MIT')
+depends=('plasma-workspace' 'kwin')
+optdepends=('sddm: the RBiPlane login screen'
+            'plymouth: the RBiPlane boot splash'
+            'konsole: the RBiPlane terminal profiles'
+            'qt6-tools: qdbus6, for rbiplane wallpaper'
+            'kwin-scripts-krohnkite: tiling with rbiplane tiling on (AUR)')
+source=("$pkgname-$pkgver.tar.gz::$url/releases/download/v$pkgver/$pkgname-$pkgver.tar.gz")
+sha256sums=('@SHA256@')
+
+package() {
+    cd "$srcdir/$pkgname-$pkgver"
+    ./install.sh --prefix /usr --destdir "$pkgdir"
+}

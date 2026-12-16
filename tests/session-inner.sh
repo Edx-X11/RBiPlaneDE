@@ -5,14 +5,11 @@ cd "$HOME/rbiplanede" || exit 1
 
 shot() {
     local name="$1"
-    if timeout 30 spectacle --background --nonotify --fullscreen --output "$OUT/$name.png" >"$OUT/spectacle-$name.log" 2>&1 \
-        && [ -s "$OUT/$name.png" ]; then
-        echo "screenshot (spectacle): $name"
-    elif timeout 30 python3 tests/screenshot.py "$OUT/$name.png" >"$OUT/screenshot-$name.log" 2>&1; then
-        echo "screenshot (D-Bus): $name"
+    if import -display "${SCREEN_DISPLAY:-:99}" -window root "$OUT/$name.png" >"$OUT/import-$name.log" 2>&1 && [ -s "$OUT/$name.png" ]; then
+        echo "screenshot: $name"
     else
         echo "could not take screenshot $name"
-        cat "$OUT/spectacle-$name.log" "$OUT/screenshot-$name.log" 2>/dev/null | tail -n 20
+        cat "$OUT/import-$name.log"
     fi
 }
 

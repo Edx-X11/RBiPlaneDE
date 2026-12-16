@@ -11,6 +11,6 @@
         "License": "MIT",
         "Name": "RBiPlane Contours",
         "Description": "Height lines over loch-side hills, like a walker's map. Light by day, dark at night.",
-        "Version": "0.1.0"
+        "Version": "0.1"
     }
 }

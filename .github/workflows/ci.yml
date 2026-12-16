@@ -37,9 +37,9 @@ jobs:
     steps:
       - name: Install Plasma
         run: |
-          pacman -Syu --noconfirm --needed git python python-pillow python-numpy python-dbus \
+          pacman -Syu --noconfirm --needed git python python-pillow python-numpy \
             plasma-workspace kwin spectacle konsole dolphin breeze breeze-icons sddm plymouth \
-            qt6-declarative qt6-tools xorg-xwayland mesa noto-fonts dbus
+            qt6-declarative qt6-tools xorg-xwayland xorg-server-xvfb imagemagick mesa noto-fonts dbus
           if pacman -Si aurorae >/dev/null 2>&1; then pacman -S --noconfirm --needed aurorae; fi
           pacman -Q plasma-workspace kwin sddm | tee /tmp/versions.txt
           # KWin asks for a scheduling capability a container cannot give; drop the request
