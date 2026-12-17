@@ -200,6 +200,32 @@ class Frame:
         xx = p + inset if ci == 0 else s - p - inset
         return "M %s,%s V %s" % (fmt(xx), fmt(y), fmt(y + h))
 
+    def edge_band(self, piece, inset, width=1.0):
+        """A filled strip `width` px wide along the window's edge, centred `inset` px inside it.
+
+        Lines are drawn as filled shapes, not strokes: a stroke's bounds reach half its width past the piece, and
+        Plasma sizes each piece by its bounds, so the stretched edges came out with clear bands at the corners."""
+        x, y, w, h, ci, ri = self.box(piece)
+        p, s = self.pad, self.size
+        lo, hi = inset - width / 2, inset + width / 2
+        if piece == "center":
+            return None
+        if ci != 1 and ri != 1:
+            cx, cy, sx, sy = self._corner_geometry(ci, ri)
+            ro, rn = self.r - lo, self.r - hi   # outer and inner radius of the band
+            (ax, ay), (bx, by) = _quarter(cx, cy, ro, sx, sy)
+            (cx2, cy2), (dx, dy) = _quarter(cx, cy, rn, sx, sy)
+            sw = _sweep(sx, sy)
+            return ("M %s,%s A %s,%s 0 0 %d %s,%s L %s,%s A %s,%s 0 0 %d %s,%s Z"
+                    % (fmt(ax), fmt(ay), fmt(ro), fmt(ro), sw, fmt(bx), fmt(by),
+                       fmt(dx), fmt(dy), fmt(rn), fmt(rn), 1 - sw, fmt(cx2), fmt(cy2)))
+        if ri == 0:
+            return "M %s,%s H %s V %s H %s Z" % (fmt(x), fmt(p + lo), fmt(x + w), fmt(p + hi), fmt(x))
+        if ri == 2:
+            return "M %s,%s H %s V %s H %s Z" % (fmt(x), fmt(s - p - hi), fmt(x + w), fmt(s - p - lo), fmt(x))
+        x0 = p + lo if ci == 0 else s - p - hi
+        return "M %s,%s V %s H %s V %s Z" % (fmt(x0), fmt(y), fmt(y + h), fmt(x0 + width), fmt(y))
+
     # ---------- shadow ----------
     def shadow_parts(self, svg, piece):
         """Gradient shapes for the shadow outside the window, inside this piece."""
@@ -263,13 +289,13 @@ class Frame:
                                 % (gid, g.sheen_colour, fmt(g.sheen), g.sheen_colour))
                 out.append('<path d="%s" style="fill:url(#%s);stroke:none"/>' % (self.shape_path(piece), gid))
         if g.rim:
-            d = self.edge_path(piece, 0.5)
+            d = self.edge_band(piece, 0.5)
             if d:
-                out.append('<path d="%s" %s/>' % (d, g.rim.stroke(1.0)))
+                out.append('<path d="%s" %s/>' % (d, g.rim.fill()))
         if g.highlight and ri == 0:
-            d = self.edge_path(piece, 1.5)
+            d = self.edge_band(piece, 1.5)
             if d:
-                out.append('<path d="%s" %s/>' % (d, g.highlight.stroke(1.0)))
+                out.append('<path d="%s" %s/>' % (d, g.highlight.fill()))
         return out
 
     def mask_parts(self, piece):

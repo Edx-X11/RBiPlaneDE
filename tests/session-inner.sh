@@ -65,21 +65,6 @@ qdbus org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript \
 sleep 6
 shot wallpaper-dynamic
 
-# the window frames with KWin's blur and background-contrast effects off, to tell the frames' own
-# shadow apart from what those effects draw at the corners
-for fx in blur contrast; do qdbus org.kde.KWin /Effects org.kde.kwin.Effects.unloadEffect "$fx" >/dev/null 2>&1; done
-sleep 3
-shot frames-no-blur
-for fx in blur contrast; do qdbus org.kde.KWin /Effects org.kde.kwin.Effects.loadEffect "$fx" >/dev/null 2>&1; done
-
-# the same frames drawn by Aurorae's first engine (v1, QML) instead of v2, to compare their shadows
-kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key library org.kde.kwin.aurorae
-qdbus org.kde.KWin /KWin reconfigure >/dev/null 2>&1
-sleep 4
-shot frames-aurorae-v1
-kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key library org.kde.kwin.aurorae.v2
-qdbus org.kde.KWin /KWin reconfigure >/dev/null 2>&1
-sleep 3
 
 ksplashqml --test --window org.etworks.rbiplane.desktop >"$OUT/ksplash.log" 2>&1 &
 splash=$!
