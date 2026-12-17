@@ -40,9 +40,18 @@ for f in themes/look-and-feel/*/contents/splash/Splash.qml themes/sddm/rbiplane/
     echo "ok $f"
 done
 
+echo "== The window frame as KSvg draws it (no KWin in between)"
+pacman -S --noconfirm --needed cmake ksvg extra-cmake-modules >/dev/null
+cmake -S tests/framedump -B /tmp/framedump -DCMAKE_BUILD_TYPE=Release >/dev/null
+cmake --build /tmp/framedump >/dev/null
+mkdir -p out/session
+QT_QPA_PLATFORM=offscreen /tmp/framedump/framedump "$PWD/themes/aurorae/RBiPlaneAero/decoration.svg" out/session/framedump.png 360 240
+
 echo "== Plasma session"
+mv out/session/framedump.png /tmp/framedump.png
 rm -rf out/session
 bash tests/plasma-session.sh /src/out/session
+cp /tmp/framedump.png out/session/framedump.png
 python3 tests/check_session.py out/session --print-screenshots
 
 case "$MODE" in

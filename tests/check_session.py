@@ -79,6 +79,19 @@ if dyn is not None:
     mean = ImageStat.Stat(top.convert("L")).mean[0]
     spread = max(ImageStat.Stat(top).stddev)
     need(mean > 25 and spread > 6, "the dynamic wallpaper draws a picture (brightness %.0f, contrast %.1f)" % (mean, spread))
+frame = shot("framedump")
+need(frame is not None, "KSvg drew the window frame on its own")
+if frame is not None:
+    # The shadow must run on smoothly from each corner into the edge beside it: before, each edge's stroke reached
+    # half a pixel outside its piece, the edge was stretched by its bounds, and a clear band appeared by the corners.
+    g = frame.convert("L")
+    def strip(x0, x1, y0, y1):
+        return ImageStat.Stat(g.crop((x0, y0, x1, y1))).mean[0]
+    w, h = g.size
+    near, far = strip(30, 40, 6, 18), strip(w // 2 - 5, w // 2 + 5, 6, 18)          # the top shadow, by the corner and mid-way
+    side_near, side_far = strip(6, 18, 30, 40), strip(6, 18, h // 2 - 5, h // 2 + 5)  # the left shadow
+    need(abs(near - far) < 10 and abs(side_near - side_far) < 10,
+         "the frame's shadow has no gaps by the corners (top %.0f vs %.0f, left %.0f vs %.0f)" % (near, far, side_near, side_far))
 need(shot("splash") is not None, "took a screenshot of the splash screen")
 if os.path.exists("/usr/bin/sddm-greeter-qt6"):
     need(shot("login") is not None, "took a screenshot of the login screen")
@@ -87,11 +100,12 @@ for line in notes + problems:
     print(line)
 
 if "--print-screenshots" in sys.argv:
-    for name in ("desktop-rose", "launcher-rose", "desktop-dawn", "wallpaper-dynamic", "frames-no-blur", "splash", "login"):
+    for name in ("desktop-rose", "launcher-rose", "desktop-dawn", "wallpaper-dynamic", "framedump", "splash", "login"):
         img = shot(name)
         if img is None:
             continue
-        img = img.resize((img.width // 2, img.height // 2), Image.LANCZOS)
+        if name != "framedump":   # the frame stays full size: its corners are what it's for
+            img = img.resize((img.width // 2, img.height // 2), Image.LANCZOS)
         buf = io.BytesIO()
         img.save(buf, "PNG", optimize=True)
         print("SCREENSHOT %s BEGIN" % name)
