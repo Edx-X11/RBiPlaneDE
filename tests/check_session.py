@@ -91,7 +91,8 @@ if "--print-screenshots" in sys.argv:
         img = shot(name)
         if img is None:
             continue
-        img = img.resize((img.width // 2, img.height // 2), Image.LANCZOS)
+        if name != "framedump":   # the frame stays full size: its corners are what it's for
+            img = img.resize((img.width // 2, img.height // 2), Image.LANCZOS)
         buf = io.BytesIO()
         img.save(buf, "PNG", optimize=True)
         print("SCREENSHOT %s BEGIN" % name)
