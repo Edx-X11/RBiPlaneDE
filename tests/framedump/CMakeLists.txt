@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.20)
+project(framedump CXX)
+set(CMAKE_CXX_STANDARD 17)
+find_package(Qt6 REQUIRED COMPONENTS Gui)
+find_package(KF6Svg REQUIRED)
+add_executable(framedump framedump.cpp)
+target_link_libraries(framedump Qt6::Gui KF6::Svg)
