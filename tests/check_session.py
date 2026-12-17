@@ -87,7 +87,7 @@ for line in notes + problems:
     print(line)
 
 if "--print-screenshots" in sys.argv:
-    for name in ("desktop-rose", "launcher-rose", "desktop-dawn", "wallpaper-dynamic", "frames-no-blur", "splash", "login"):
+    for name in ("desktop-rose", "launcher-rose", "desktop-dawn", "wallpaper-dynamic", "frames-no-blur", "frames-aurorae-v1", "splash", "login"):
         img = shot(name)
         if img is None:
             continue
