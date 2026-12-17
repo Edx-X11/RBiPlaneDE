@@ -34,7 +34,9 @@ design by eye; `tools/framepreview.py` puts frame pieces together the way Plasma
 
 Plasma draws a panel or window frame from nine pieces: four corners, four borders and a centre.
 The corners keep their size, the borders stretch along their length, and every border on one side
-has one thickness. The generator cuts the frame so each rounded corner sits inside its corner piece,
+has one thickness. Plasma measures each piece by everything drawn in it, so nothing may reach outside its
+piece: the rim and highlight are filled 1 px bands, not strokes (a stroke's edge sticks out half a pixel,
+and once a border is stretched that half pixel becomes a clear band by each corner). The generator cuts the frame so each rounded corner sits inside its corner piece,
 then draws each piece as vectors: the glass, its rim and highlight, and the shadow as soft gradient
 rings. With no bitmaps, a build gives the same bytes on every machine and the frames are sharp at
 any scale.

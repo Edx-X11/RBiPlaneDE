@@ -71,6 +71,14 @@ class Frames(unittest.TestCase):
         cw, ch = sheet.size(prefix + "center")
         self.assertEqual(sheet.size(prefix + "top")[0], cw, where + ": top and centre differ in width")
         self.assertEqual(sheet.size(prefix + "left")[1], ch, where + ": left and centre differ in height")
+        # Nothing in a piece may be stroked: a stroke reaches half its width outside the piece, Plasma measures the
+        # piece by its bounds, and the stretched borders then show clear bands by the corners.
+        for piece in PIECES:
+            for el in sheet.by_id[prefix + piece].iter():
+                style = el.get("style", "") + ";stroke:" + el.get("stroke", "none")
+                strokes = [s.split(":", 1)[1].strip() for s in style.split(";") if s.strip().startswith("stroke:")]
+                self.assertTrue(all(s == "none" for s in strokes),
+                                "%s: %s%s has a stroke, which makes Plasma measure it wrong" % (where, prefix, piece))
         # and it must draw at small and large sizes without breaking
         for w, h in ((lw + rw + 1, th + bh + 1), (300, 48), (1600, 900)):
             self.assertTrue(sheet.frame(prefix, 0, 0, w, h))
